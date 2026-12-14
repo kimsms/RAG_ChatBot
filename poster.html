@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>A0 포스터 - 데바데(Dead by Daylight) 가이드 RAG 챗봇</title>
+<style>
+  @page {
+    size: 841mm 1189mm;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  }
+  body {
+    width: 841mm;
+    height: 1189mm;
+    background: #090d16;
+    color: #f8fafc;
+    padding: 16mm 18mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10mm;
+  }
+
+  /* 1. 상단 히어로 배너 */
+  .hero {
+    background: linear-gradient(120deg, #17193b 0%, #3b0719 55%, #111827 100%);
+    border: 3.5px solid #f43f5e;
+    border-radius: 18px;
+    padding: 16mm 22mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 12px 35px rgba(244, 63, 94, 0.25);
+  }
+  .hero-badge-row {
+    display: flex;
+    gap: 6mm;
+    margin-bottom: 5mm;
+  }
+  .badge-red {
+    background: #f43f5e;
+    color: #fff;
+    font-size: 15.5pt;
+    font-weight: 800;
+    padding: 3mm 8mm;
+    border-radius: 6px;
+  }
+  .badge-blue {
+    background: rgba(56, 189, 248, 0.2);
+    border: 1.5px solid #38bdf8;
+    color: #38bdf8;
+    font-size: 15.5pt;
+    font-weight: 700;
+    padding: 3mm 8mm;
+    border-radius: 6px;
+  }
+  .hero h1 {
+    font-size: 52pt;
+    font-weight: 900;
+    letter-spacing: -1.2px;
+    color: #ffffff;
+    margin-bottom: 4mm;
+  }
+  .hero p {
+    font-size: 21pt;
+    color: #cbd5e1;
+    font-weight: 500;
+  }
+  .hero-meta {
+    background: rgba(9, 13, 22, 0.85);
+    border: 2px solid #475569;
+    border-radius: 14px;
+    padding: 10mm 16mm;
+    font-size: 18pt;
+    line-height: 1.75;
+    text-align: right;
+    min-width: 195mm;
+  }
+  .hero-meta strong { color: #fb7185; }
+
+  /* 2. 상단 KPI 하이라이트 스트립 */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10mm;
+  }
+  .kpi-card {
+    background: linear-gradient(180deg, #151e32 0%, #0f1626 100%);
+    border: 2px solid #2d3b55;
+    border-top: 5px solid #38bdf8;
+    border-radius: 14px;
+    padding: 9mm 12mm;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .kpi-card.accent-pink { border-top-color: #f43f5e; }
+  .kpi-card.accent-green { border-top-color: #10b981; }
+  .kpi-card.accent-amber { border-top-color: #f59e0b; }
+  .kpi-info .title {
+    font-size: 15.5pt;
+    color: #94a3b8;
+    font-weight: 700;
+    margin-bottom: 2mm;
+  }
+  .kpi-info .desc {
+    font-size: 14pt;
+    color: #cbd5e1;
+  }
+  .kpi-value {
+    font-size: 32pt;
+    font-weight: 900;
+    color: #ffffff;
+  }
+
+  /* 공통 섹션 카드 */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12mm;
+  }
+  .grid-middle {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 12mm;
+  }
+  .grid-bottom {
+    display: grid;
+    grid-template-columns: 0.78fr 1.22fr;
+    gap: 12mm;
+  }
+  .section {
+    background: #111827;
+    border: 2px solid #263248;
+    border-radius: 16px;
+    padding: 13mm 16mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sec-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid #f43f5e;
+    padding-bottom: 4mm;
+    margin-bottom: 7mm;
+  }
+  .sec-title {
+    font-size: 24pt;
+    font-weight: 900;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 5mm;
+  }
+  .sec-num {
+    background: #f43f5e;
+    color: #fff;
+    font-size: 16pt;
+    padding: 1.5mm 4.5mm;
+    border-radius: 6px;
+  }
+  .sec-sub {
+    font-size: 14.5pt;
+    color: #94a3b8;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  /* 3. Before vs After 비교 그리드 */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8mm;
+  }
+  .box-before {
+    background: rgba(244, 63, 94, 0.08);
+    border: 2px solid rgba(244, 63, 94, 0.45);
+    border-radius: 12px;
+    padding: 9mm 11mm;
+  }
+  .box-after {
+    background: rgba(16, 185, 129, 0.08);
+    border: 2px solid rgba(16, 185, 129, 0.5);
+    border-radius: 12px;
+    padding: 9mm 11mm;
+  }
+  .box-label {
+    font-size: 17pt;
+    font-weight: 900;
+    margin-bottom: 5mm;
+    display: block;
+  }
+  .box-before .box-label { color: #fb7185; }
+  .box-after .box-label { color: #34d399; }
+  .bullet-list {
+    list-style: none;
+    font-size: 16pt;
+    line-height: 1.55;
+    color: #e2e8f0;
+  }
+  .bullet-list li {
+    margin-bottom: 4.5mm;
+    padding-left: 7mm;
+    position: relative;
+  }
+  .bullet-list li::before {
+    content: "▪";
+    position: absolute;
+    left: 0;
+    color: #38bdf8;
+    font-weight: bold;
+  }
+  .box-before .bullet-list li::before { color: #fb7185; }
+  .box-after .bullet-list li::before { color: #34d399; }
+
+  /* 4. 기술 아키텍처 & 코드 스키마 */
+  .arch-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7mm;
+    margin-bottom: 7mm;
+  }
+  .arch-card {
+    background: #090d16;
+    border: 2px solid #38bdf8;
+    border-radius: 12px;
+    padding: 8mm 7mm;
+    text-align: center;
+  }
+  .arch-step-badge {
+    font-size: 13.5pt;
+    font-weight: 800;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.15);
+    padding: 1.5mm 4mm;
+    border-radius: 5px;
+    display: inline-block;
+    margin-bottom: 3mm;
+  }
+  .arch-card h4 {
+    font-size: 18.5pt;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 3mm;
+  }
+  .arch-card p {
+    font-size: 14pt;
+    color: #cbd5e1;
+    line-height: 1.4;
+    margin-bottom: 4mm;
+  }
+  .code-pill {
+    font-family: Consolas, monospace;
+    font-size: 13pt;
+    color: #fbbf24;
+    background: #1e293b;
+    padding: 1.5mm 4.5mm;
+    border-radius: 5px;
+    border: 1px solid #475569;
+    display: inline-block;
+  }
+  .schema-bar {
+    background: #090d16;
+    border: 1.5px solid #334155;
+    border-radius: 10px;
+    padding: 6mm 9mm;
+    font-family: Consolas, monospace;
+    font-size: 14pt;
+    color: #93c5fd;
+    line-height: 1.5;
+  }
+  .schema-bar span.key { color: #fbbf24; }
+  .schema-bar span.str { color: #34d399; }
+
+  /* 5. 시각화 차트 & 프롬프트 규칙 */
+  .chart-flex {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8mm;
+  }
+  .legend-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6mm;
+    flex: 1;
+  }
+  .legend-card {
+    background: #090d16;
+    border-left: 6px solid #f43f5e;
+    border-radius: 8px;
+    padding: 6mm 8mm;
+    font-size: 15.5pt;
+    line-height: 1.45;
+  }
+  .legend-card.amber { border-left-color: #fbbf24; }
+  .legend-card strong { font-size: 17pt; color: #fff; }
+
+  .prompt-rules {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm;
+    margin-top: 6mm;
+  }
+  .rule-chip {
+    background: #090d16;
+    border: 1.5px solid #334155;
+    border-radius: 10px;
+    padding: 6mm 8mm;
+    font-size: 14.5pt;
+    line-height: 1.45;
+  }
+  .rule-chip strong {
+    display: block;
+    color: #38bdf8;
+    font-size: 15.5pt;
+    margin-bottom: 2mm;
+  }
+
+  /* 6. 하단 트러블슈팅 & Golden QA 실사 스크린샷 */
+  .trouble-item {
+    background: #090d16;
+    border: 1.5px solid #2d3b55;
+    border-radius: 10px;
+    padding: 7mm 9mm;
+    margin-bottom: 5.5mm;
+  }
+  .trouble-item:last-child { margin-bottom: 0; }
+  .trouble-head {
+    font-size: 16.5pt;
+    font-weight: 800;
+    color: #fbbf24;
+    margin-bottom: 2.5mm;
+    display: flex;
+    justify-content: space-between;
+  }
+  .trouble-head span {
+    font-size: 13pt;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.15);
+    padding: 1mm 4mm;
+    border-radius: 4px;
+  }
+  .trouble-desc {
+    font-size: 14.8pt;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+
+  .qa-showcase {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9mm;
+  }
+  .qa-panel {
+    background: #090d16;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 6mm;
+    display: flex;
+    flex-direction: column;
+    gap: 4mm;
+  }
+  .qa-panel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15.5pt;
+    font-weight: 800;
+    color: #fff;
+  }
+  .qa-badge {
+    background: #10b981;
+    color: #090d16;
+    font-size: 13pt;
+    font-weight: 900;
+    padding: 1.5mm 4.5mm;
+    border-radius: 5px;
+  }
+  .qa-query {
+    background: #1e293b;
+    color: #38bdf8;
+    font-size: 14.5pt;
+    font-weight: 700;
+    padding: 3mm 5mm;
+    border-radius: 6px;
+  }
+  .qa-panel img {
+    width: 100%;
+    height: 158mm;
+    object-fit: contain;
+    object-position: top center;
+    background: #ffffff;
+    border-radius: 8px;
+    border: 1.5px solid #475569;
+  }
+
+  /* 7. 푸터 */
+  .footer {
+    background: #111827;
+    border: 1.5px solid #263248;
+    border-radius: 10px;
+    padding: 5mm 12mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15pt;
+    color: #94a3b8;
+  }
+  .footer strong { color: #f8fafc; }
+</style>
+</head>
+<body>
+
+  <!-- 1. 히어로 헤더 -->
+  <div class="hero">
+    <div>
+      <div class="hero-badge-row">
+        <span class="badge-red">RETRIEVAL-AUGMENTED GENERATION (RAG)</span>
+        <span class="badge-blue">GAME DOMAIN AI ASSISTANT</span>
+      </div>
+      <h1>데바데(Dead by Daylight) 가이드 챗봇</h1>
+      <p>나무위키 한국어 데이터 크롤링 및 Gemini 임베딩 기반 실시간 살인마·퍽(Perk) 추론 시스템</p>
+    </div>
+    <div class="hero-meta">
+      <strong>소속:</strong> 신구대학교 AI데이터과<br>
+      <strong>개발자:</strong> 김성민 (se2nine)<br>
+      <strong>Repository:</strong> github.com/kimsms/RAG_ChatBot
+    </div>
+  </div>
+
+  <!-- 2. 상단 KPI 하이라이트 스트립 -->
+  <div class="kpi-strip">
+    <div class="kpi-card accent-pink">
+      <div class="kpi-info">
+        <div class="title">지식 베이스 문서</div>
+        <div class="desc">살인마 캐릭터 및 전승 퍽 구조화</div>
+      </div>
+      <div class="kpi-value">439<span style="font-size:18pt;">건</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-info">
+        <div class="title">임베딩·생성 엔진</div>
+        <div class="desc">Google GenAI SDK 파이프라인</div>
+      </div>
+      <div class="kpi-value" style="font-size:24pt;">Gemini API</div>
+    </div>
+    <div class="kpi-card accent-amber">
+      <div class="kpi-info">
+        <div class="title">검색 알고리즘</div>
+        <div class="desc">Cosine Similarity + 임계치 필터</div>
+      </div>
+      <div class="kpi-value" style="font-size:26pt;">Top-K</div>
+    </div>
+    <div class="kpi-card accent-green">
+      <div class="kpi-info">
+        <div class="title">비도메인 환각 차단</div>
+        <div class="desc">기준 유사도 미달 질의 거부율</div>
+      </div>
+      <div class="kpi-value">100<span style="font-size:18pt;">%</span></div>
+    </div>
+  </div>
+
+  <!-- 3. 기획 배경(Before vs After) & 시스템 아키텍처 -->
+  <div class="grid-middle">
+    <!-- 좌측: Before vs After 비교 -->
+    <div class="section">
+      <div class="sec-header">
+        <div class="sec-title"><span class="sec-num">01</span> 기획 배경 및 문제 해결</div>
+        <span class="sec-sub">PROBLEM & SOLUTION</span>
+      </div>
+      <div class="compare-grid">
+        <div class="box-before">
+          <span class="box-label">✕ 기존 탐색 방식의 한계 (AS-IS)</span>
+          <ul class="bullet-list">
+            <li><strong>정확한 명칭 필수:</strong> 위키 검색은 퍽·살인마의 공식 이름을 모르면 인게임 중 즉시 조회 불가</li>
+            <li><strong>일반 LLM 환각 현상:</strong> 최신 패치 수치나 국내 은어('덫구', '준구')를 이해하지 못해 오답 생성</li>
+            <li><strong>파편화된 정보 구조:</strong> 퍽 효과와 시너지 조합, 상대법을 한 번에 파악하기 어려움</li>
+          </ul>
+        </div>
+        <div class="box-after">
+          <span class="box-label">✓ 본 RAG 챗봇의 해결책 (TO-BE)</span>
+          <ul class="bullet-list">
+            <li><strong>현상 단서 기반 역추론:</strong> "갈고리 후 발전기 폭발" 같은 상황 묘사만으로 정확한 퍽 특정</li>
+            <li><strong>한국어 위키 근거 강제:</strong> 수집된 439개 공식 문서 컨텍스트만 참조하여 사실 기반 답변 보장</li>
+            <li><strong>실전 가이드 자동 통합:</strong> 핵심 효과·시너지 추천 퍽·생존자 대처법·출처 doc_id 일괄 제공</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 우측: End-to-End 파이프라인 + JSON 스키마 -->
+    <div class="section">
+      <div class="sec-header">
+        <div class="sec-title"><span class="sec-num">02</span> RAG 시스템 아키텍처</div>
+        <span class="sec-sub">PIPELINE & DATA SCHEMA</span>
+      </div>
+      <div class="arch-steps">
+        <div class="arch-card">
+          <span class="arch-step-badge">STEP 01</span>
+          <h4>위키 크롤링</h4>
+          <p>Playwright·BS4로 목차/각주 제거 후 JSON 정제</p>
+          <span class="code-pill">crawl_dbd_all.py</span>
+        </div>
+        <div class="arch-card">
+          <span class="arch-step-badge">STEP 02</span>
+          <h4>벡터 인덱싱</h4>
+          <p>gemini-embedding-2 임베딩 생성 및 캐싱</p>
+          <span class="code-pill">embedding_service.py</span>
+        </div>
+        <div class="arch-card">
+          <span class="arch-step-badge">STEP 03</span>
+          <h4>유사도 검색</h4>
+          <p>코사인 유사도 Top-K 추출 및 임계치 필터링</p>
+          <span class="code-pill">retrieval_service.py</span>
+        </div>
+        <div class="arch-card">
+          <span class="arch-step-badge">STEP 04</span>
+          <h4>근거 답변 생성</h4>
+          <p>FastAPI 웹 UI 통해 출처 doc_id 포함 응답</p>
+          <span class="code-pill">llm_service.py / app.py</span>
+        </div>
+      </div>
+      <div class="schema-bar">
+        <strong>[정제 지식 문서 스키마 예시 - crawl_data.json]</strong><br>
+        { <span class="key">"id"</span>: <span class="str">"killer_perk_070"</span>, <span class="key">"category"</span>: <span class="str">"살인마 퍽"</span>, <span class="key">"title"</span>: <span class="str">"재앙의 갈고리: 고통의 울림"</span>, <span class="key">"content"</span>: <span class="str">"희생제 시작 시 무작위 갈고리 4개가 변하며..."</span> }
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 데이터 구성 차트 & 유사도 임계치 + 프롬프트 엔지니어링 -->
+  <div class="grid-2">
+    <!-- 좌측: 지식 베이스 도넛 차트 + 프롬프트 설계 원칙 -->
+    <div class="section">
+      <div class="sec-header">
+        <div class="sec-title"><span class="sec-num">03</span> 지식 베이스 구성 및 프롬프트 설계</div>
+        <span class="sec-sub">KNOWLEDGE BASE & PROMPTING</span>
+      </div>
+      <div class="chart-flex">
+        <svg width="215" height="215" viewBox="0 0 220 220" style="flex-shrink:0;">
+          <circle cx="110" cy="110" r="78" fill="none" stroke="#1e293b" stroke-width="34"/>
+          <circle cx="110" cy="110" r="78" fill="none" stroke="#f43f5e" stroke-width="34"
+                  stroke-dasharray="333 490" stroke-dashoffset="0" transform="rotate(-90 110 110)"/>
+          <circle cx="110" cy="110" r="78" fill="none" stroke="#fbbf24" stroke-width="34"
+                  stroke-dasharray="157 490" stroke-dashoffset="-333" transform="rotate(-90 110 110)"/>
+          <text x="110" y="104" text-anchor="middle" fill="#ffffff" font-size="25" font-weight="900">439개</text>
+          <text x="110" y="128" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="bold">살인마 전용 KB</text>
+        </svg>
+        <div class="legend-stack">
+          <div class="legend-card">
+            <strong>살인마 퍽 (Killer Perk) · 약 68%</strong><br>
+            전승 퍽 발동 조건, 티어별 수치 변화, 시너지 조합 정보 구조화
+          </div>
+          <div class="legend-card amber">
+            <strong>살인마 캐릭터 (Killer) · 약 32%</strong><br>
+            기본 스펙(이속·공포범위), 고유 능력 메커니즘, 장단점 및 상대법
+          </div>
+        </div>
+      </div>
+      <div class="prompt-rules">
+        <div class="rule-chip">
+          <strong>① 컨텍스트 외 추론 금지 (Strict Grounding)</strong>
+          검색된 Top-K 문서 내 사실만 활용하며 미확인 정보 추측 배제
+        </div>
+        <div class="rule-chip">
+          <strong>② 출처 투명성 보장 (Citation Enforcement)</strong>
+          모든 답변 하단에 참조한 문서 ID([참고문서] - doc_id) 자동 명시
+        </div>
+      </div>
+    </div>
+
+    <!-- 우측: 코사인 유사도 분포 막대 차트 -->
+    <div class="section">
+      <div class="sec-header">
+        <div class="sec-title"><span class="sec-num">04</span> 코사인 유사도 검색 및 임계치 필터링</div>
+        <span class="sec-sub">COSINE SIMILARITY THRESHOLD</span>
+      </div>
+      <svg width="100%" height="265" viewBox="0 0 700 250">
+        <!-- 배경 가이드선 -->
+        <line x1="225" y1="15" x2="225" y2="205" stroke="#475569" stroke-width="2.5"/>
+        <line x1="225" y1="205" x2="670" y2="205" stroke="#475569" stroke-width="2.5"/>
+        <line x1="335" y1="15" x2="335" y2="205" stroke="#1e293b" stroke-width="1.5"/>
+        <line x1="445" y1="15" x2="445" y2="205" stroke="#1e293b" stroke-width="1.5"/>
+        <line x1="555" y1="15" x2="555" y2="205" stroke="#1e293b" stroke-width="1.5"/>
+
+        <!-- Bar 1 -->
+        <text x="215" y="47" text-anchor="end" fill="#ffffff" font-size="16" font-weight="bold">1위: 고통의 울림 (핵심 근거)</text>
+        <rect x="225" y="27" width="380" height="28" rx="6" fill="#10b981"/>
+        <text x="615" y="47" fill="#34d399" font-size="16.5" font-weight="900">0.84 (채택)</text>
+
+        <!-- Bar 2 -->
+        <text x="215" y="92" text-anchor="end" fill="#e2e8f0" font-size="15.5">2위: 깜짝 상자 (시너지 퍽)</text>
+        <rect x="225" y="72" width="315" height="28" rx="6" fill="#38bdf8"/>
+        <text x="550" y="92" fill="#38bdf8" font-size="16" font-weight="bold">0.71 (채택)</text>
+
+        <!-- Bar 3 -->
+        <text x="215" y="137" text-anchor="end" fill="#e2e8f0" font-size="15.5">3위: 폭발 / 차단 스위치</text>
+        <rect x="225" y="117" width="280" height="28" rx="6" fill="#38bdf8"/>
+        <text x="515" y="137" fill="#38bdf8" font-size="16" font-weight="bold">0.64 (채택)</text>
+
+        <!-- Bar 4 -->
+        <text x="215" y="182" text-anchor="end" fill="#94a3b8" font-size="15.5">비도메인 질문 (예: 날씨/요리)</text>
+        <rect x="225" y="162" width="140" height="28" rx="6" fill="#f43f5e"/>
+        <text x="375" y="182" fill="#fb7185" font-size="16" font-weight="900">0.32 (차단)</text>
+
+        <!-- 임계치 선 -->
+        <line x1="445" y1="10" x2="445" y2="215" stroke="#fbbf24" stroke-width="3.5" stroke-dasharray="8,5"/>
+        <rect x="452" y="216" width="225" height="26" rx="5" fill="rgba(251, 191, 36, 0.15)"/>
+        <text x="460" y="234" fill="#fbbf24" font-size="14.5" font-weight="900">▲ MIN_SIMILARITY 임계 기준선</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 5. 하단: 트러블슈팅 & Golden QA 실제 웹 UI 스크린샷 -->
+  <div class="grid-bottom">
+    <!-- 좌측: 핵심 트러블슈팅 4건 -->
+    <div class="section">
+      <div class="sec-header">
+        <div class="sec-title"><span class="sec-num">05</span> 트러블슈팅 및 최적화</div>
+        <span class="sec-sub">TROUBLESHOOTING</span>
+      </div>
+      <div>
+        <div class="trouble-item">
+          <div class="trouble-head">1. 문서 ID(doc_id) 매핑 불일치 해결 <span>정합성 확보</span></div>
+          <div class="trouble-desc">크롤링 JSON 키와 검색 모듈 간 참조 키 오류를 수정하여 모든 답변 하단의 참고문서 출처([참고문서] - id)가 정확히 출력되도록 개선</div>
+        </div>
+        <div class="trouble-item">
+          <div class="trouble-head">2. LLM 컨텍스트 노이즈 정제 <span>추론 정밀도 ↑</span></div>
+          <div class="trouble-desc"><code style="color:#38bdf8;">build_reference_context</code>에서 불필요한 유사도 점수 수치를 제거하고 핵심 제목·분류·본문만 전달해 답변 품질 향상</div>
+        </div>
+        <div class="trouble-item">
+          <div class="trouble-head">3. 국내 커뮤니티 은어·약칭 대응 <span>검색 재현율 ↑</span></div>
+          <div class="trouble-desc">'덫구(트래퍼)', '준구(카니발)' 등 유저 은어 질의에도 해당 살인마의 기본 스펙·능력·공략 문서가 1순위로 매칭되도록 구성</div>
+        </div>
+        <div class="trouble-item">
+          <div class="trouble-head">4. 임계치 기반 환각 원천 차단 <span>안전성 확보</span></div>
+          <div class="trouble-desc"><code style="color:#38bdf8;">MIN_SIMILARITY</code> 미달 질문에 대해 추측 답변을 금지하고 <code style="color:#38bdf8;">REJECTION_MESSAGE</code>를 반환하도록 예외 처리</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 우측: Golden QA 실제 웹 챗봇 실행 스크린샷 -->
+    <div class="section">
+      <div class="sec-header">
+        <div class="sec-title"><span class="sec-num">06</span> Golden QA 실제 웹 챗봇 실행 검증</div>
+        <span class="sec-sub">LIVE SYSTEM EVALUATION</span>
+      </div>
+      <div class="qa-showcase">
+        <div class="qa-panel">
+          <div class="qa-panel-top">
+            <span>Golden QA 1 · 현상 단서 추론</span>
+            <span class="qa-badge">참고문서 4건 매칭</span>
+          </div>
+          <div class="qa-query">Q. "살인마가 생존자를 갈고리에 걸자 발전기가 폭발함"</div>
+          <img src="data/golden_qa_1.png" alt="Golden QA 1 실행 화면">
+        </div>
+        <div class="qa-panel">
+          <div class="qa-panel-top">
+            <span>Golden QA 2 · 커뮤니티 은어 검색</span>
+            <span class="qa-badge">트래퍼 문서 3건 매칭</span>
+          </div>
+          <div class="qa-query">Q. "덫구" (트래퍼 국내 유저 약칭 질의)</div>
+          <img src="data/golden_qa_2.png" alt="Golden QA 2 실행 화면">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 하단 푸터 -->
+  <div class="footer">
+    <span><strong>Project:</strong> Dead by Daylight Game Guide RAG Chatbot (FastAPI · Playwright · Google Gemini API)</span>
+    <span><strong>GitHub Repository:</strong> https://github.com/kimsms/RAG_ChatBot</span>
+  </div>
+
+</body>
+</html>
