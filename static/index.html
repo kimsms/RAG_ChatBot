@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>데바데(DBD) RAG 챗봇</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            width: 600px;
+            margin: 50px auto;
+        }
+        h1 {
+            margin-bottom: 30px;
+        }
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+        #question-input {
+            flex: 1;
+            padding: 10px;
+            font-size: 16px;
+        }
+        #send-button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #status{
+            margin-top: 20px;
+        }
+        #answer{
+            min-height: 80px;
+            margin-top: 10px;
+            padding: 15px;
+            background-color: #f3f3f3;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>데바데(Dead by Daylight) 가이드 챗봇</h1>
+
+    <div class="input-area">
+        <input
+            type="text"
+            id="question-input"
+            placeholder="살인마 정보, 살인마 퍽 정보를 안내합니다."
+        >
+        <button id="send-button">
+            질문 전송
+        </button>
+    </div>
+    <p id="status"></p>
+    <div id="answer">
+        서버의 답변이 여기에 표시됩니다.
+    </div>
+    <script src="/static/app.js"></script>
+</body>
+</html>
